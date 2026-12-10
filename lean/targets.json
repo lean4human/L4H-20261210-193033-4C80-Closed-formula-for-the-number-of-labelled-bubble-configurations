@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-193033-4C80-Closed-formula-for-the-number-of-labelled-bubble-configurations",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "written-result",
+      "reading": {
+        "en": {
+          "statement": "Take the sites to be the elements of $\\mathbb Z/L\\mathbb Z$ (translations counted separately). A set $B$ of centres is admissible if every clockwise distance $(b-a)\\bmod L$ between distinct centres $a\\ne b$ is at least five. Each centre is labelled $X$ (energy $+1$) or $Y$ (energy $-1$). Let $D_L(E)$ be the number of pairs (admissible $B$, labelling) of total energy $E$, the empty configuration counted at $E=0$. Put $b_n(E)=\\binom n{(n+E)/2}$ if $|E|\\le n$ and $n+E$ is even, and $b_n(E)=0$ otherwise. Then for every integer $L\\ge5$ and every $E\\in\\mathbb Z$, $D_L(E)=\\mathbf 1_{E=0}+\\sum_{n=1}^{\\lfloor L/5\\rfloor}\\frac Ln\\binom{L-4n-1}{n-1}b_n(E)$. Moreover, for $1\\le n\\le\\lfloor L/5\\rfloor$ the placement coefficient $A_{L,n}=\\frac Ln\\binom{L-4n-1}{n-1}=\\frac L{L-4n}\\binom{L-4n}{n}$ is a natural number.",
+          "title": "Closed formula for the number of labelled bubble configurations on a cycle",
+          "value": "Mukherjee, Banerjee, Sengupta and Sen asked for a closed formula for the degeneracy of the localized bubble eigenstates of their constrained spin chain. This count answers that question for every integer energy and underlies all later results of the note.\n\nThe proof marks one centre and encodes an admissible configuration by its cyclic gaps. Subtracting 4 from each gap turns the gaps into a positive composition of $L-4n$ into $n$ parts, which are counted by $\\binom{L-4n-1}{n-1}$. The factor $L/n$ undoes the choice of marked centre. The $X/Y$ labels contribute the independent factor $b_n(E)$, and the integrality follows from the identity $\\binom{M-1}{n-1}=\\frac nM\\binom Mn$."
+        },
+        "zh": {
+          "statement": "取格点为 $\\mathbb Z/L\\mathbb Z$ 的元素(平移视为不同)。中心集合 $B$ 称为容许的,若任意两个不同中心 $a\\ne b$ 之间的顺时针距离 $(b-a)\\bmod L$ 都至少为 5。每个中心被标记为 $X$(能量 $+1$)或 $Y$(能量 $-1$)。记 $D_L(E)$ 为总能量为 $E$ 的(容许 $B$,标记)对的个数,空构型计入 $E=0$。令 $b_n(E)=\\binom n{(n+E)/2}$(当 $|E|\\le n$ 且 $n+E$ 为偶数),否则 $b_n(E)=0$。则对任意整数 $L\\ge5$ 和任意 $E\\in\\mathbb Z$,有 $D_L(E)=\\mathbf 1_{E=0}+\\sum_{n=1}^{\\lfloor L/5\\rfloor}\\frac Ln\\binom{L-4n-1}{n-1}b_n(E)$。此外,对 $1\\le n\\le\\lfloor L/5\\rfloor$,放置系数 $A_{L,n}=\\frac Ln\\binom{L-4n-1}{n-1}=\\frac L{L-4n}\\binom{L-4n}{n}$ 是自然数。",
+          "title": "圆环上带标记气泡构型数目的封闭公式",
+          "value": "Mukherjee、Banerjee、Sengupta 和 Sen 曾询问其受限自旋链中局域气泡本征态简并度的封闭公式。该计数对每个整数能量回答了这一问题,并且是本文后续所有结果的基础。\n\n证明先标记一个中心,并用循环间距编码容许构型。把每个间距减 4,间距就变成把 $L-4n$ 分成 $n$ 个正整数部分的组合,其个数为 $\\binom{L-4n-1}{n-1}$。因子 $L/n$ 用来消去标记中心的选择。$X/Y$ 标记贡献独立因子 $b_n(E)$,整数性由恒等式 $\\binom{M-1}{n-1}=\\frac nM\\binom Mn$ 得出。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "locator": "Manuscript lines 73–84, 56–63",
+        "path": "README.md",
+        "prior_credit": "Proved in this note by Haobo Ma and Wenlin Zhang, via a marked-centre gap argument. The note observes that the result is the specialization $D_L(E)=[z^E]I(C_L^4,z+z^{-1})$ of the independence polynomial of the fourth power of a cycle, due to Hoshino (2007, Thm. 2.3) and Brown–Hoshino (2008/2009, Thm. 3.3). The spacing coefficient is the $p=4$ case of Kaplansky's (1943) formula as stated by Guo, and the uncoloured sum appears in OEIS A058368 (Kong). The question was posed by Mukherjee, Banerjee, Sengupta and Sen (2021, Sec. III).",
+        "revision": "d6c6229e3e2891c6ed33e2fb33beced898ef2a09",
+        "sha256": "b0b04c5316e2d966d7e9e39978e161942bba0543b6420fcbc2ab4f3ee2d4899d"
+      },
+      "state": "preparing",
+      "target_digest": "dc06e8a8e61270720cc679486c30c785782981a75d3dcabfda5c4e88f68c3b7f"
+    }
+  }
 }

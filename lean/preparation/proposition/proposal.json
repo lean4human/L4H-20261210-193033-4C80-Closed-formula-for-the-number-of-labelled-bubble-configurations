@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Take the sites to be the elements of $\\mathbb Z/L\\mathbb Z$ (translations counted separately). A set $B$ of centres is admissible if every clockwise distance $(b-a)\\bmod L$ between distinct centres $a\\ne b$ is at least five. Each centre is labelled $X$ (energy $+1$) or $Y$ (energy $-1$). Let $D_L(E)$ be the number of pairs (admissible $B$, labelling) of total energy $E$, the empty configuration counted at $E=0$. Put $b_n(E)=\\binom n{(n+E)/2}$ if $|E|\\le n$ and $n+E$ is even, and $b_n(E)=0$ otherwise. Then for every integer $L\\ge5$ and every $E\\in\\mathbb Z$, $D_L(E)=\\mathbf 1_{E=0}+\\sum_{n=1}^{\\lfloor L/5\\rfloor}\\frac Ln\\binom{L-4n-1}{n-1}b_n(E)$. Moreover, for $1\\le n\\le\\lfloor L/5\\rfloor$ the placement coefficient $A_{L,n}=\\frac Ln\\binom{L-4n-1}{n-1}=\\frac L{L-4n}\\binom{L-4n}{n}$ is a natural number.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\nopen Classical\n\n/-- Clockwise distance from site `a` to site `b` on the labelled cycle `ℤ/Lℤ`\n(sites are `Fin L`); `b.val + L - a.val` never truncates since `a.val < L`. -/\ndef bubbleCwDist {L : ℕ} (a b : Fin L) : ℕ := (b.val + L - a.val) % L\n\n/-- note.tex, Sec. 1: a centre set `B` is admissible if every clockwise distance\nbetween distinct centres is at least five. -/\ndef bubbleAdmissible (L : ℕ) (B : Finset (Fin L)) : Prop :=\n  ∀ a ∈ B, ∀ b ∈ B, a ≠ b → 5 ≤ bubbleCwDist a b\n\n/-- note.tex, Sec. 1: `D_L(E)` counts admissible centre sets with each centre\nlabelled `X` (energy `+1`) or `Y` (energy `-1`) of total energy `E`, including the\nempty configuration. A labelling is encoded by the subset `S ⊆ B` of `X`-centres,\nwhose energy is `|S| - (|B| - |S|) = 2|S| - |B|`. -/\nnoncomputable def bubbleD (L : ℕ) (E : ℤ) : ℕ :=\n  ∑ B ∈ (Finset.univ : Finset (Finset (Fin L))).filter (bubbleAdmissible L),\n    (B.powerset.filter (fun S => 2 * (S.card : ℤ) - (B.card : ℤ) = E)).card\n\n/-- note.tex: `b_n(E) = binom(n, (n+E)/2)` if `|E| ≤ n` and `n + E` is even, else `0`. -/\ndef bubbleB (n : ℕ) (E : ℤ) : ℕ :=\n  if |E| ≤ (n : ℤ) ∧ Even ((n : ℤ) + E) then Nat.choose n (((n : ℤ) + E) / 2).toNat else 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ L : ℕ, 5 ≤ L →\n    (∀ E : ℤ,\n      ((bubbleD L E : ℕ) : ℚ) =\n        (if E = 0 then (1 : ℚ) else 0) +\n          ∑ n ∈ Finset.Icc 1 (L / 5),\n            ((L : ℚ) / (n : ℚ)) * (Nat.choose (L - 4 * n - 1) (n - 1) : ℚ) * (bubbleB n E : ℚ)) ∧\n    (∀ n : ℕ, 1 ≤ n → n ≤ L / 5 →\n      ∃ A : ℕ,\n        (A : ℚ) = ((L : ℚ) / (n : ℚ)) * (Nat.choose (L - 4 * n - 1) (n - 1) : ℚ) ∧\n        (A : ℚ) = ((L : ℚ) / ((L : ℚ) - 4 * (n : ℚ))) * (Nat.choose (L - 4 * n) n : ℚ))\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-d6c6229e3e2891c6ed33e2fb33beced898ef2a09",
+  "reading": {
+    "en": {
+      "contribution": "The proof marks one centre and encodes an admissible configuration by its cyclic gaps. Subtracting 4 from each gap turns the gaps into a positive composition of $L-4n$ into $n$ parts, which are counted by $\\binom{L-4n-1}{n-1}$. The factor $L/n$ undoes the choice of marked centre. The $X/Y$ labels contribute the independent factor $b_n(E)$, and the integrality follows from the identity $\\binom{M-1}{n-1}=\\frac nM\\binom Mn$.",
+      "credit": "Proved in this note by Haobo Ma and Wenlin Zhang, via a marked-centre gap argument. The note observes that the result is the specialization $D_L(E)=[z^E]I(C_L^4,z+z^{-1})$ of the independence polynomial of the fourth power of a cycle, due to Hoshino (2007, Thm. 2.3) and Brown–Hoshino (2008/2009, Thm. 3.3). The spacing coefficient is the $p=4$ case of Kaplansky's (1943) formula as stated by Guo, and the uncoloured sum appears in OEIS A058368 (Kong). The question was posed by Mukherjee, Banerjee, Sengupta and Sen (2021, Sec. III).",
+      "motivation": "Mukherjee, Banerjee, Sengupta and Sen asked for a closed formula for the degeneracy of the localized bubble eigenstates of their constrained spin chain. This count answers that question for every integer energy and underlies all later results of the note.",
+      "statement": "Take the sites to be the elements of $\\mathbb Z/L\\mathbb Z$ (translations counted separately). A set $B$ of centres is admissible if every clockwise distance $(b-a)\\bmod L$ between distinct centres $a\\ne b$ is at least five. Each centre is labelled $X$ (energy $+1$) or $Y$ (energy $-1$). Let $D_L(E)$ be the number of pairs (admissible $B$, labelling) of total energy $E$, the empty configuration counted at $E=0$. Put $b_n(E)=\\binom n{(n+E)/2}$ if $|E|\\le n$ and $n+E$ is even, and $b_n(E)=0$ otherwise. Then for every integer $L\\ge5$ and every $E\\in\\mathbb Z$, $D_L(E)=\\mathbf 1_{E=0}+\\sum_{n=1}^{\\lfloor L/5\\rfloor}\\frac Ln\\binom{L-4n-1}{n-1}b_n(E)$. Moreover, for $1\\le n\\le\\lfloor L/5\\rfloor$ the placement coefficient $A_{L,n}=\\frac Ln\\binom{L-4n-1}{n-1}=\\frac L{L-4n}\\binom{L-4n}{n}$ is a natural number.",
+      "title": "Closed formula for the number of labelled bubble configurations on a cycle"
+    },
+    "zh": {
+      "contribution": "证明先标记一个中心,并用循环间距编码容许构型。把每个间距减 4,间距就变成把 $L-4n$ 分成 $n$ 个正整数部分的组合,其个数为 $\\binom{L-4n-1}{n-1}$。因子 $L/n$ 用来消去标记中心的选择。$X/Y$ 标记贡献独立因子 $b_n(E)$,整数性由恒等式 $\\binom{M-1}{n-1}=\\frac nM\\binom Mn$ 得出。",
+      "credit": "由本文作者 Haobo Ma 和 Wenlin Zhang 通过标记中心间距论证证明。文中指出该结果是圆环四次幂独立多项式的特化 $D_L(E)=[z^E]I(C_L^4,z+z^{-1})$,出自 Hoshino(2007,定理 2.3)和 Brown–Hoshino(2008/2009,定理 3.3)。间距系数是 Guo 所述 Kaplansky(1943)公式在 $p=4$ 时的情形,无标记的和出现在 OEIS A058368(Kong)。该问题由 Mukherjee、Banerjee、Sengupta 和 Sen(2021,第 III 节)提出。",
+      "motivation": "Mukherjee、Banerjee、Sengupta 和 Sen 曾询问其受限自旋链中局域气泡本征态简并度的封闭公式。该计数对每个整数能量回答了这一问题,并且是本文后续所有结果的基础。",
+      "statement": "取格点为 $\\mathbb Z/L\\mathbb Z$ 的元素(平移视为不同)。中心集合 $B$ 称为容许的,若任意两个不同中心 $a\\ne b$ 之间的顺时针距离 $(b-a)\\bmod L$ 都至少为 5。每个中心被标记为 $X$(能量 $+1$)或 $Y$(能量 $-1$)。记 $D_L(E)$ 为总能量为 $E$ 的(容许 $B$,标记)对的个数,空构型计入 $E=0$。令 $b_n(E)=\\binom n{(n+E)/2}$(当 $|E|\\le n$ 且 $n+E$ 为偶数),否则 $b_n(E)=0$。则对任意整数 $L\\ge5$ 和任意 $E\\in\\mathbb Z$,有 $D_L(E)=\\mathbf 1_{E=0}+\\sum_{n=1}^{\\lfloor L/5\\rfloor}\\frac Ln\\binom{L-4n-1}{n-1}b_n(E)$。此外,对 $1\\le n\\le\\lfloor L/5\\rfloor$,放置系数 $A_{L,n}=\\frac Ln\\binom{L-4n-1}{n-1}=\\frac L{L-4n}\\binom{L-4n}{n}$ 是自然数。",
+      "title": "圆环上带标记气泡构型数目的封闭公式"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-193033-4C80-Closed-formula-for-the-number-of-labelled-bubble-configurations",
+  "review_scope": {
+    "boundary_cases": "$L=5$: only $n=1$, $D_5(\\pm1)=5$, $D_5(0)=1$. $|E|>\\lfloor L/5\\rfloor$ gives $0$. $E=0$ includes the vacuum. $1\\le n\\le\\lfloor L/5\\rfloor$ guarantees $L-4n-1\\ge n-1\\ge0$ and $L-4n\\ge n>0$.",
+    "correspondence": {
+      "conclusion": "The exact energy-resolved count formula, and that the placement coefficient $A_{L,n}$ is an integer equal to both displayed expressions.",
+      "correspondence": "`bubbleAdmissible` asks that every ordered pair of distinct centres have clockwise distance `(b.val + L - a.val) % L ≥ 5`. This is the source definition 'every clockwise distance between distinct centres is at least five', and a singleton is admissible vacuously, as it is in the source. `bubbleD` counts pairs (admissible B, X-subset S ⊆ B) with energy 2|S|-|B| = E, including B = ∅, which is exactly D_L(E). `bubbleB` reproduces b_n(E), and the integer division by 2 is guarded by evenness, so it is exact. The ℚ identity over `Finset.Icc 1 (L / 5)` uses ℕ subtractions `L - 4*n - 1` and `L - 4*n` that cannot truncate when 5n ≤ L. The integrality clause `∃ A : ℕ` equal to both displayed expressions is exactly the 'in particular' statement, and the hypotheses L ≥ 5 and E ∈ ℤ match the source.",
+      "definitions": "Sites are the elements of $\\mathbb Z/L\\mathbb Z$ (translations counted separately). A centre set $B$ is admissible if every clockwise distance $(b-a)\\bmod L$ between distinct centres $a\\ne b$ is at least five. Each centre is labelled $X$ (energy $+1$) or $Y$ (energy $-1$). $D_L(E)$ is the number of (admissible $B$, labelling) pairs of total energy $E$, the empty configuration included at $E=0$. $b_n(E)=\\binom n{(n+E)/2}$ if $|E|\\le n$ and $n+E$ is even, and $0$ otherwise.",
+      "hypotheses": "$L\\ge5$ an integer (any parity); $E$ any integer.",
+      "reviewer": "site-review-BxcUEryryrlQ1IxP2kI90fYVoT-CsHERNGRYyflqsyc",
+      "scope": "Original curated target direct-cf28670ea3b02673e3b26009 / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "Take the sites to be the elements of $\\mathbb Z/L\\mathbb Z$ (translations counted separately). A set $B$ of centres is admissible if every clockwise distance $(b-a)\\bmod L$ between distinct centres $a\\ne b$ is at least five. Each centre is labelled $X$ (energy $+1$) or $Y$ (energy $-1$). Let $D_L(E)$ be the number of pairs (admissible $B$, labelling) of total energy $E$, the empty configuration counted at $E=0$. Put $b_n(E)=\\binom n{(n+E)/2}$ if $|E|\\le n$ and $n+E$ is even, and $b_n(E)=0$ otherwise. Then for every integer $L\\ge5$ and every $E\\in\\mathbb Z$, $D_L(E)=\\mathbf 1_{E=0}+\\sum_{n=1}^{\\lfloor L/5\\rfloor}\\frac Ln\\binom{L-4n-1}{n-1}b_n(E)$. Moreover, for $1\\le n\\le\\lfloor L/5\\rfloor$ the placement coefficient $A_{L,n}=\\frac Ln\\binom{L-4n-1}{n-1}=\\frac L{L-4n}\\binom{L-4n}{n}$ is a natural number."
+    },
+    "dependencies": "Positive compositions of $M$ into $n$ parts number $\\binom{M-1}{n-1}$; marked-centre gap bijection; $\\binom{M-1}{n-1}=\\frac nM\\binom Mn$.",
+    "domains": "$L\\in\\mathbb N$, $E\\in\\mathbb Z$, $n\\in\\mathbb N$ with $1\\le n\\le\\lfloor L/5\\rfloor$; the identity is an identity of rational numbers.",
+    "nonvacuity": "Hypotheses hold for every $L\\ge5$; the note's table gives e.g. $D_{16}(0)=113$, $D_{20}(4)=5$; verify.py checks the formula by exhaustive enumeration for $5\\le L\\le22$.",
+    "preparer": "site-publication-d6c6229e3e2891c6ed33e2fb33beced898ef2a09",
+    "reviewer": "site-review-BxcUEryryrlQ1IxP2kI90fYVoT-CsHERNGRYyflqsyc",
+    "source_sha256": "b0b04c5316e2d966d7e9e39978e161942bba0543b6420fcbc2ab4f3ee2d4899d",
+    "target_digest": "dc06e8a8e61270720cc679486c30c785782981a75d3dcabfda5c4e88f68c3b7f"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "Manuscript lines 73–84, 56–63",
+    "path": "README.md",
+    "prior_credit": "Proved in this note by Haobo Ma and Wenlin Zhang, via a marked-centre gap argument. The note observes that the result is the specialization $D_L(E)=[z^E]I(C_L^4,z+z^{-1})$ of the independence polynomial of the fourth power of a cycle, due to Hoshino (2007, Thm. 2.3) and Brown–Hoshino (2008/2009, Thm. 3.3). The spacing coefficient is the $p=4$ case of Kaplansky's (1943) formula as stated by Guo, and the uncoloured sum appears in OEIS A058368 (Kong). The question was posed by Mukherjee, Banerjee, Sengupta and Sen (2021, Sec. III).",
+    "revision": "d6c6229e3e2891c6ed33e2fb33beced898ef2a09",
+    "sha256": "b0b04c5316e2d966d7e9e39978e161942bba0543b6420fcbc2ab4f3ee2d4899d"
+  },
+  "source_digest": "b0b04c5316e2d966d7e9e39978e161942bba0543b6420fcbc2ab4f3ee2d4899d",
+  "sources": {
+    "README.md": {
+      "sha256": "b0b04c5316e2d966d7e9e39978e161942bba0543b6420fcbc2ab4f3ee2d4899d"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Classical\n\n/-- Clockwise distance from site `a` to site `b` on the labelled cycle `ℤ/Lℤ`\n(sites are `Fin L`); `b.val + L - a.val` never truncates since `a.val < L`. -/\ndef bubbleCwDist {L : ℕ} (a b : Fin L) : ℕ := (b.val + L - a.val) % L\n\n/-- note.tex, Sec. 1: a centre set `B` is admissible if every clockwise distance\nbetween distinct centres is at least five. -/\ndef bubbleAdmissible (L : ℕ) (B : Finset (Fin L)) : Prop :=\n  ∀ a ∈ B, ∀ b ∈ B, a ≠ b → 5 ≤ bubbleCwDist a b\n\n/-- note.tex, Sec. 1: `D_L(E)` counts admissible centre sets with each centre\nlabelled `X` (energy `+1`) or `Y` (energy `-1`) of total energy `E`, including the\nempty configuration. A labelling is encoded by the subset `S ⊆ B` of `X`-centres,\nwhose energy is `|S| - (|B| - |S|) = 2|S| - |B|`. -/\nnoncomputable def bubbleD (L : ℕ) (E : ℤ) : ℕ :=\n  ∑ B ∈ (Finset.univ : Finset (Finset (Fin L))).filter (bubbleAdmissible L),\n    (B.powerset.filter (fun S => 2 * (S.card : ℤ) - (B.card : ℤ) = E)).card\n\n/-- note.tex: `b_n(E) = binom(n, (n+E)/2)` if `|E| ≤ n` and `n + E` is even, else `0`. -/\ndef bubbleB (n : ℕ) (E : ℤ) : ℕ :=\n  if |E| ≤ (n : ℤ) ∧ Even ((n : ℤ) + E) then Nat.choose n (((n : ℤ) + E) / 2).toNat else 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ L : ℕ, 5 ≤ L →\n    (∀ E : ℤ,\n      ((bubbleD L E : ℕ) : ℚ) =\n        (if E = 0 then (1 : ℚ) else 0) +\n          ∑ n ∈ Finset.Icc 1 (L / 5),\n            ((L : ℚ) / (n : ℚ)) * (Nat.choose (L - 4 * n - 1) (n - 1) : ℚ) * (bubbleB n E : ℚ)) ∧\n    (∀ n : ℕ, 1 ≤ n → n ≤ L / 5 →\n      ∃ A : ℕ,\n        (A : ℚ) = ((L : ℚ) / (n : ℚ)) * (Nat.choose (L - 4 * n - 1) (n - 1) : ℚ) ∧\n        (A : ℚ) = ((L : ℚ) / ((L : ℚ) - 4 * (n : ℚ))) * (Nat.choose (L - 4 * n) n : ℚ))\n",
+    "state": "preparing",
+    "target_digest": "dc06e8a8e61270720cc679486c30c785782981a75d3dcabfda5c4e88f68c3b7f"
+  },
+  "target_id": "proposition"
+}
